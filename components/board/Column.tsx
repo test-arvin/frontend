@@ -1,4 +1,4 @@
-import { TaskCard } from '@/components/board/TaskCard';
+import { DraggableTaskCard } from '@/components/board/DraggableTaskCard';
 import type { Task, TaskStatus } from '@/types/task';
 
 const DOT_STYLES: Record<TaskStatus, string> = {
@@ -54,7 +54,7 @@ export function Column({
           </p>
         ) : (
           tasks.map((task) => (
-            <TaskCard
+            <DraggableTaskCard
               key={task.id}
               task={task}
               onMove={(nextStatus) => onMove(task.id, nextStatus)}
