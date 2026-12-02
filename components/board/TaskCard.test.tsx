@@ -24,18 +24,10 @@ const task: Task = {
 describe('TaskCard', () => {
   it('affiche la tâche et déclenche les actions attendues', async () => {
     const user = userEvent.setup();
-    const onMove = vi.fn();
     const onEdit = vi.fn();
     const onDelete = vi.fn();
 
-    render(
-      <TaskCard
-        task={task}
-        onMove={onMove}
-        onEdit={onEdit}
-        onDelete={onDelete}
-      />,
-    );
+    render(<TaskCard task={task} onEdit={onEdit} onDelete={onDelete} />);
 
     expect(
       screen.getByRole('heading', { name: task.title }),
@@ -47,15 +39,8 @@ describe('TaskCard', () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole('button', {
-        name: /vers la colonne précédente/,
-      }),
-    ).toBeDisabled();
-
-    await user.click(
-      screen.getByRole('button', { name: /vers la colonne suivante/ }),
-    );
-    expect(onMove).toHaveBeenCalledWith('IN_PROGRESS');
+      screen.queryByRole('button', { name: /vers la colonne/ }),
+    ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Modifier/ }));
     expect(onEdit).toHaveBeenCalledTimes(1);

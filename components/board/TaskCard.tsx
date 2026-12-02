@@ -1,60 +1,32 @@
 import type { HTMLAttributes } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { PriorityBadge } from '@/components/ui/PriorityBadge';
-import { COLUMNS, type Task, type TaskStatus } from '@/types/task';
+import type { Task, TaskStatus } from '@/types/task';
+
+const CARD_STYLES: Record<TaskStatus, string> = {
+  TODO: 'border-slate-200 bg-slate-50 hover:border-slate-300',
+  IN_PROGRESS: 'border-amber-200 bg-amber-50 hover:border-amber-300',
+  DONE: 'border-emerald-200 bg-emerald-50 hover:border-emerald-300',
+};
 
 type TaskCardProps = {
   task: Task;
-  onMove: (status: TaskStatus) => void;
   onEdit: () => void;
   onDelete: () => void;
-  /** Props du handle dnd-kit ; absent pour la carte non déplaçable. */
-  dragHandleProps?: HTMLAttributes<HTMLButtonElement>;
+  /** Attributs et écouteurs dnd-kit ; la carte entière sert de poignée. */
+  dragProps?: HTMLAttributes<HTMLElement>;
 };
 
-const STATUS_ORDER = COLUMNS.map((column) => column.status);
-
-export function TaskCard({
-  task,
-  onMove,
-  onEdit,
-  onDelete,
-  dragHandleProps,
-}: TaskCardProps) {
-  const index = STATUS_ORDER.indexOf(task.status);
-  const previous = index > 0 ? STATUS_ORDER[index - 1] : null;
-  const next = index < STATUS_ORDER.length - 1 ? STATUS_ORDER[index + 1] : null;
-
+export function TaskCard({ task, onEdit, onDelete, dragProps }: TaskCardProps) {
   return (
-    <article className="group rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+    <article
+      {...dragProps}
+      className={`group cursor-grab rounded-xl border p-3 shadow-sm transition hover:shadow-md active:cursor-grabbing ${CARD_STYLES[task.status]}`}
+    >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-start gap-1">
-          {dragHandleProps && (
-            <button
-              {...dragHandleProps}
-              type="button"
-              aria-label={`Déplacer « ${task.title} »`}
-              className="mt-0.5 -ml-1 shrink-0 cursor-grab touch-none rounded p-1 text-slate-300 transition hover:bg-slate-100 hover:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:cursor-grabbing"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className="h-4 w-4"
-              >
-                <circle cx="7" cy="5" r="1.2" />
-                <circle cx="13" cy="5" r="1.2" />
-                <circle cx="7" cy="10" r="1.2" />
-                <circle cx="13" cy="10" r="1.2" />
-                <circle cx="7" cy="15" r="1.2" />
-                <circle cx="13" cy="15" r="1.2" />
-              </svg>
-            </button>
-          )}
-          <h3 className="line-clamp-2 flex-1 text-sm font-semibold leading-snug text-slate-800">
-            {task.title}
-          </h3>
-        </div>
+        <h3 className="line-clamp-2 flex-1 text-sm font-semibold leading-snug text-slate-800">
+          {task.title}
+        </h3>
         <PriorityBadge priority={task.priority} />
       </div>
 
@@ -77,24 +49,6 @@ export function TaskCard({
         )}
 
         <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            aria-label={`Déplacer « ${task.title} » vers la colonne précédente`}
-            onClick={() => previous && onMove(previous)}
-            disabled={!previous}
-            className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            aria-label={`Déplacer « ${task.title} » vers la colonne suivante`}
-            onClick={() => next && onMove(next)}
-            disabled={!next}
-            className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
-          >
-            →
-          </button>
           <button
             type="button"
             aria-label={`Modifier « ${task.title} »`}

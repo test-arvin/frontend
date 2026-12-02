@@ -8,7 +8,6 @@ type DroppableColumnProps = {
   status: TaskStatus;
   label: string;
   tasks: Task[];
-  onMove: (taskId: number, status: TaskStatus) => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
 };

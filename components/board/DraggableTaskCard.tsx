@@ -3,17 +3,15 @@
 import { useDraggable } from '@dnd-kit/core';
 import type { HTMLAttributes } from 'react';
 import { TaskCard } from '@/components/board/TaskCard';
-import type { Task, TaskStatus } from '@/types/task';
+import type { Task } from '@/types/task';
 
 type DraggableTaskCardProps = {
   task: Task;
-  onMove: (status: TaskStatus) => void;
   onEdit: () => void;
   onDelete: () => void;
 };
 
-export function DraggableTaskCard(props: DraggableTaskCardProps) {
-  const { task, ...cardProps } = props;
+export function DraggableTaskCard({ task, ...cardProps }: DraggableTaskCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `task-${task.id}`,
     data: { task },
@@ -24,8 +22,14 @@ export function DraggableTaskCard(props: DraggableTaskCardProps) {
       <TaskCard
         task={task}
         {...cardProps}
-        dragHandleProps={
-          { ...attributes, ...listeners } as HTMLAttributes<HTMLButtonElement>
+        dragProps={
+          {
+            ...attributes,
+            // La carte reste un <article> : role="button" masquerait ses
+            // boutons Modifier/Supprimer aux lecteurs d'écran.
+            role: undefined,
+            ...listeners,
+          } as HTMLAttributes<HTMLElement>
         }
       />
     </div>

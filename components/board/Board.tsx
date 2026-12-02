@@ -50,10 +50,6 @@ export function Board() {
     void fetchInitialData();
   }, [fetchInitialData]);
 
-  const handleMove = (taskId: number, status: TaskStatus) => {
-    void moveTask(taskId, status);
-  };
-
   const handleDragStart = (event: DragStartEvent) => {
     const task = event.active.data.current?.task as Task | undefined;
     setActiveTask(task ?? null);
@@ -171,7 +167,6 @@ export function Board() {
                 status={column.status}
                 label={column.label}
                 tasks={tasks.filter((task) => task.status === column.status)}
-                onMove={handleMove}
                 onEdit={openEditModal}
                 onDelete={setTaskToDelete}
               />
@@ -183,7 +178,6 @@ export function Board() {
               <div className="w-[min(90vw,22rem)] rotate-2 opacity-95">
                 <TaskCard
                   task={activeTask}
-                  onMove={() => undefined}
                   onEdit={() => undefined}
                   onDelete={() => undefined}
                 />

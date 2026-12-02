@@ -11,7 +11,6 @@ type ColumnProps = {
   status: TaskStatus;
   label: string;
   tasks: Task[];
-  onMove: (taskId: number, status: TaskStatus) => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
 };
@@ -20,7 +19,6 @@ export function Column({
   status,
   label,
   tasks,
-  onMove,
   onEdit,
   onDelete,
 }: ColumnProps) {
@@ -57,7 +55,6 @@ export function Column({
             <DraggableTaskCard
               key={task.id}
               task={task}
-              onMove={(nextStatus) => onMove(task.id, nextStatus)}
               onEdit={() => onEdit(task)}
               onDelete={() => onDelete(task)}
             />
