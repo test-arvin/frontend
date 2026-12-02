@@ -5,7 +5,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCorners,
   useSensor,
   useSensors,
@@ -45,7 +46,15 @@ export function Board() {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    // Souris et trackpad : le glisser démarre après 6 px pour laisser
+    // les clics sur les boutons Modifier/Supprimer fonctionner.
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // Écrans tactiles : PointerSensor est annulé par le navigateur quand
+    // le doigt bouge (défilement). On utilise TouchSensor avec un appui
+    // long, qui bloque le défilement seulement une fois le glisser lancé.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 220, tolerance: 8 },
+    }),
     useSensor(KeyboardSensor),
   );
 

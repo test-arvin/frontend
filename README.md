@@ -74,9 +74,9 @@ Le store expose des actions typées :
 - Carte : titre, badge de priorité coloré, extrait de description, avatar et nom
   de l'assigné (ou « Non assigné »). La carte prend la couleur de son statut :
   gris (à faire), orange (en cours), vert (terminé).
-- Glisser-déposer de la carte entière vers une autre colonne (souris et
-  clavier via `@dnd-kit/core`) ; le déplacement reste optimiste, sans boutons
-  fléchés sur les cartes.
+- Glisser-déposer de la carte entière vers une autre colonne (souris,
+  appui long sur écran tactile et clavier via `@dnd-kit/core`) ; le déplacement
+  reste optimiste, sans boutons fléchés sur les cartes.
 - Boutons d'édition et de suppression sur chaque carte.
 - Modale de création / édition avec validation client (titre 2–120 caractères,
   description ≤ 1000) et choix de l'assigné.
