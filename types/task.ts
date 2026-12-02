@@ -31,6 +31,11 @@ export interface CreateTaskInput {
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;
 
+export type CreateUserInput = {
+  name: string;
+  email: string;
+};
+
 export type TaskFilters = {
   search: string;
   assigneeId: number | null;

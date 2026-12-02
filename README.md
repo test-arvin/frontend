@@ -27,7 +27,7 @@ L'API doit tourner sur le port `3001` (voir `../backend/README.md`).
 
 | Variable              | Défaut                  |
 | --------------------- | ----------------------- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3001` |
+| `NEXT_PUBLIC_API_URL` | `backend-fnua.onrender.com` |
 
 ## Organisation du code
 

@@ -18,6 +18,7 @@ import { DroppableColumn } from '@/components/board/DroppableColumn';
 import { TaskCard } from '@/components/board/TaskCard';
 import { TaskFormModal } from '@/components/board/TaskFormModal';
 import { Toolbar } from '@/components/board/Toolbar';
+import { UserFormModal } from '@/components/board/UserFormModal';
 import { useFiltersUrl } from '@/hooks/use-filters-url';
 import { selectFilteredTasks } from '@/store/selectors';
 import { useTaskStore } from '@/store/task-store';
@@ -30,11 +31,13 @@ export function Board() {
   const isLoading = useTaskStore((state) => state.isLoading);
   const error = useTaskStore((state) => state.error);
   const modalIsOpen = useTaskStore((state) => state.modal.isOpen);
+  const userModalIsOpen = useTaskStore((state) => state.userModal.isOpen);
   const fetchInitialData = useTaskStore((state) => state.fetchInitialData);
   const moveTask = useTaskStore((state) => state.moveTask);
   const deleteTask = useTaskStore((state) => state.deleteTask);
   const openCreateModal = useTaskStore((state) => state.openCreateModal);
   const openEditModal = useTaskStore((state) => state.openEditModal);
+  const openUserModal = useTaskStore((state) => state.openUserModal);
   const clearError = useTaskStore((state) => state.clearError);
 
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
@@ -83,9 +86,6 @@ export function Board() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-500">
-            Test technique · Arvin
-          </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Tableau de tâches
           </h1>
@@ -94,16 +94,28 @@ export function Board() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-1.5 self-start rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
-        >
-          <span aria-hidden="true" className="text-base leading-none">
-            +
-          </span>
-          Nouvelle tâche
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
+          >
+            <span aria-hidden="true" className="text-base leading-none">
+              +
+            </span>
+            Nouvelle tâche
+          </button>
+          {/* <button
+            type="button"
+            onClick={openUserModal}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
+          >
+            <span aria-hidden="true" className="text-base leading-none">
+              +
+            </span>
+            Nouvel utilisateur
+          </button> */}
+        </div>
       </header>
 
       <Toolbar />
@@ -187,12 +199,11 @@ export function Board() {
         </DndContext>
       )}
 
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <span>Next.js · Zustand · NestJS · TypeORM / PostgreSQL</span>
-        <span>Les changements de statut sont optimistes.</span>
-      </footer>
+\\
 
       {modalIsOpen && <TaskFormModal />}
+
+      {userModalIsOpen && <UserFormModal />}
 
       {taskToDelete && (
         <ConfirmDialog

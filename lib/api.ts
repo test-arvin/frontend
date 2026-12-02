@@ -1,5 +1,6 @@
 import type {
   CreateTaskInput,
+  CreateUserInput,
   Task,
   TaskStatus,
   UpdateTaskInput,
@@ -8,7 +9,7 @@ import type {
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ??
-  'http://localhost:3001';
+  'backend-fnua.onrender.com';
 
 export class ApiError extends Error {
   constructor(
@@ -68,6 +69,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getUsers: () => request<User[]>('/users'),
+
+  createUser: (input: CreateUserInput) =>
+    request<User>('/users', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
 
   getTasks: () => request<Task[]>('/tasks'),
 

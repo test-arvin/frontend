@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { api } from '@/lib/api';
 import type {
   CreateTaskInput,
+  CreateUserInput,
   Task,
   TaskStatus,
   UpdateTaskInput,
@@ -23,6 +24,7 @@ export interface TaskState {
   /** `null` = tous, `0` = sans assigné, sinon l'id de l'utilisateur. */
   assigneeFilter: number | null;
   modal: TaskModal;
+  userModal: { isOpen: boolean };
 
   fetchInitialData: () => Promise<void>;
   fetchTasks: () => Promise<void>;
@@ -31,12 +33,15 @@ export interface TaskState {
   assignTask: (id: number, assigneeId: number | null) => Promise<boolean>;
   moveTask: (id: number, status: TaskStatus) => Promise<boolean>;
   deleteTask: (id: number) => Promise<boolean>;
+  addUser: (input: CreateUserInput) => Promise<boolean>;
 
   setSearch: (search: string) => void;
   setAssigneeFilter: (assigneeId: number | null) => void;
   openCreateModal: () => void;
   openEditModal: (task: Task) => void;
   closeModal: () => void;
+  openUserModal: () => void;
+  closeUserModal: () => void;
   clearError: () => void;
 }
 
@@ -55,6 +60,7 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
   search: '',
   assigneeFilter: null,
   modal: { isOpen: false, task: null },
+  userModal: { isOpen: false },
 
   fetchInitialData: async () => {
     set({ isLoading: true, error: null });
@@ -177,10 +183,30 @@ export const useTaskStore = create<TaskState>()((set, get) => ({
     }
   },
 
+  addUser: async (input) => {
+    set({ isSaving: true, error: null });
+    try {
+      const created = await api.createUser(input);
+      set((state) => ({
+        users: [...state.users, created].sort((a, b) =>
+          a.name.localeCompare(b.name),
+        ),
+        isSaving: false,
+        userModal: { isOpen: false },
+      }));
+      return true;
+    } catch (error) {
+      set({ error: toMessage(error), isSaving: false });
+      return false;
+    }
+  },
+
   setSearch: (search) => set({ search }),
   setAssigneeFilter: (assigneeFilter) => set({ assigneeFilter }),
   openCreateModal: () => set({ modal: { isOpen: true, task: null } }),
   openEditModal: (task) => set({ modal: { isOpen: true, task } }),
   closeModal: () => set({ modal: { isOpen: false, task: null } }),
+  openUserModal: () => set({ userModal: { isOpen: true }, error: null }),
+  closeUserModal: () => set({ userModal: { isOpen: false } }),
   clearError: () => set({ error: null }),
 }));
