@@ -1,9 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
 import { useShallow } from 'zustand/react/shallow';
-import { Column } from '@/components/board/Column';
 import { ConfirmDialog } from '@/components/board/ConfirmDialog';
+import { DroppableColumn } from '@/components/board/DroppableColumn';
+import { TaskCard } from '@/components/board/TaskCard';
 import { TaskFormModal } from '@/components/board/TaskFormModal';
 import { Toolbar } from '@/components/board/Toolbar';
 import { useFiltersUrl } from '@/hooks/use-filters-url';
@@ -27,6 +39,12 @@ export function Board() {
 
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor),
+  );
 
   useEffect(() => {
     void fetchInitialData();
@@ -34,6 +52,25 @@ export function Board() {
 
   const handleMove = (taskId: number, status: TaskStatus) => {
     void moveTask(taskId, status);
+  };
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const task = event.active.data.current?.task as Task | undefined;
+    setActiveTask(task ?? null);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const task = event.active.data.current?.task as Task | undefined;
+    const overId = event.over?.id;
+    setActiveTask(null);
+
+    if (!task || typeof overId !== 'string') return;
+
+    const status = overId.replace('column-', '') as TaskStatus;
+    if (!COLUMNS.some((column) => column.status === status)) return;
+    if (task.status === status) return;
+
+    void moveTask(task.id, status);
   };
 
   const handleConfirmDelete = async () => {
@@ -120,19 +157,40 @@ export function Board() {
           ))}
         </div>
       ) : (
-        <div className="mt-4 grid gap-3 lg:grid-cols-3">
-          {COLUMNS.map((column) => (
-            <Column
-              key={column.status}
-              status={column.status}
-              label={column.label}
-              tasks={tasks.filter((task) => task.status === column.status)}
-              onMove={handleMove}
-              onEdit={openEditModal}
-              onDelete={setTaskToDelete}
-            />
-          ))}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={() => setActiveTask(null)}
+        >
+          <div className="mt-4 grid gap-3 lg:grid-cols-3">
+            {COLUMNS.map((column) => (
+              <DroppableColumn
+                key={column.status}
+                status={column.status}
+                label={column.label}
+                tasks={tasks.filter((task) => task.status === column.status)}
+                onMove={handleMove}
+                onEdit={openEditModal}
+                onDelete={setTaskToDelete}
+              />
+            ))}
+          </div>
+
+          <DragOverlay dropAnimation={null}>
+            {activeTask ? (
+              <div className="w-[min(90vw,22rem)] rotate-2 opacity-95">
+                <TaskCard
+                  task={activeTask}
+                  onMove={() => undefined}
+                  onEdit={() => undefined}
+                  onDelete={() => undefined}
+                />
+              </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
       )}
 
       <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
