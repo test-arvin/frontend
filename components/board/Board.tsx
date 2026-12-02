@@ -6,11 +6,14 @@ import { Column } from '@/components/board/Column';
 import { ConfirmDialog } from '@/components/board/ConfirmDialog';
 import { TaskFormModal } from '@/components/board/TaskFormModal';
 import { Toolbar } from '@/components/board/Toolbar';
+import { useFiltersUrl } from '@/hooks/use-filters-url';
 import { selectFilteredTasks } from '@/store/selectors';
 import { useTaskStore } from '@/store/task-store';
 import { COLUMNS, type Task, type TaskStatus } from '@/types/task';
 
 export function Board() {
+  useFiltersUrl();
+
   const tasks = useTaskStore(useShallow(selectFilteredTasks));
   const isLoading = useTaskStore((state) => state.isLoading);
   const error = useTaskStore((state) => state.error);
