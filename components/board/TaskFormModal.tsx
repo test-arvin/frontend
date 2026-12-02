@@ -35,28 +35,20 @@ export function TaskFormModal() {
 
   const editing = modal.task;
   const titleRef = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState<FormState>({
-    title: '',
-    description: '',
-    status: 'TODO',
-    priority: 'MEDIUM',
-    assigneeId: '',
-  });
+  // Le composant est monté à chaque ouverture de la modale : l'état initial
+  // est donc dérivé directement de la tâche éditée, sans effet de synchro.
+  const [form, setForm] = useState<FormState>(() => ({
+    title: editing?.title ?? '',
+    description: editing?.description ?? '',
+    status: editing?.status ?? 'TODO',
+    priority: editing?.priority ?? 'MEDIUM',
+    assigneeId: editing?.assigneeId ? String(editing.assigneeId) : '',
+  }));
   const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
-    if (!modal.isOpen) return;
-
-    setForm({
-      title: editing?.title ?? '',
-      description: editing?.description ?? '',
-      status: editing?.status ?? 'TODO',
-      priority: editing?.priority ?? 'MEDIUM',
-      assigneeId: editing?.assigneeId ? String(editing.assigneeId) : '',
-    });
-    setErrors({});
     titleRef.current?.focus();
-  }, [modal.isOpen, editing]);
+  }, []);
 
   useEffect(() => {
     if (!modal.isOpen) return;
