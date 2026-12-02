@@ -8,6 +8,7 @@ suppression avec confirmation.
 
 - Next.js 16 (App Router), React 19, TypeScript
 - Zustand 5 pour l'état client
+- `@dnd-kit/core` pour le glisser-déposer
 - Tailwind CSS 4
 - Vitest + Testing Library
 
@@ -32,11 +33,13 @@ L'API doit tourner sur le port `3001` (voir `../backend/README.md`).
 
 ```text
 app/                     layout + page (Server Component qui monte le Board)
-components/board/        Board, Column, TaskCard, Toolbar, modale, confirmation
+components/board/        Board, colonnes, cartes, toolbar, modale, confirmation
 components/ui/           Avatar à initiales, badge de priorité
+hooks/use-filters-url.ts synchronisation des filtres avec l'URL
 store/task-store.ts      état Zustand + actions typées
 store/selectors.ts       sélecteurs dérivés (recherche, filtre assigné)
 lib/api.ts               client fetch typé, gestion des erreurs HTTP
+lib/filters-url.ts       parsing / sérialisation des filtres d'URL
 types/task.ts            types alignés sur le backend, libellés français
 ```
 
@@ -60,12 +63,19 @@ Le store expose des actions typées :
   appelle l'API. En cas d'échec, l'ancien statut est restauré et le message
   d'erreur affiché. `assignTask` et `deleteTask` suivent la même logique.
 - Le filtre accepte la valeur `0` pour « sans assigné ».
+- **Recherche et filtre dans l'URL** : `?search=…&assignee=…` initialise le
+  store au chargement, puis chaque changement est réécrit avec
+  `history.replaceState` (pas d'entrée d'historique par frappe). Un lien
+  partagé rouvre donc le tableau filtré.
 
 ## Comportement de l'interface
 
 - Colonnes « À faire », « En cours », « Terminé » avec compteur dans l'en-tête.
 - Carte : titre, badge de priorité coloré, extrait de description, avatar et nom
   de l'assigné (ou « Non assigné »).
+- Glisser-déposer d'une carte vers une autre colonne par sa poignée (souris,
+  tactile et clavier via `@dnd-kit/core`) ; le déplacement reste optimiste et
+  les boutons ← / → servent de repli accessible.
 - Boutons ← / → pour changer de colonne, édition, suppression.
 - Modale de création / édition avec validation client (titre 2–120 caractères,
   description ≤ 1000) et choix de l'assigné.
@@ -88,10 +98,13 @@ npm run build
   rollback en cas d'échec, assignation, sélecteur de filtres.
 - `components/board/TaskCard.test.tsx` (1 test) : rendu de la carte et
   déclenchement des actions déplacement / édition / suppression.
+- `lib/filters-url.test.ts` (3 tests) : lecture, validation et écriture des
+  paramètres `search` / `assignee`.
+
+Soit 9 tests au total.
 
 ## Avec plus de temps
 
-- Glisser-déposer entre colonnes (`@dnd-kit`).
-- Persistance des filtres via le middleware `persist` ou l'URL.
 - Premier chargement des tâches dans un Server Component.
-- Tests de la modale et des états d'erreur.
+- Tests d'interaction du glisser-déposer et de la modale.
+- Tri des cartes dans une colonne.
