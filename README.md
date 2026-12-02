@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Interface — Tableau de tâches (Next.js + Zustand)
 
-## Getting Started
+Page unique qui consomme l'API NestJS : trois colonnes Kanban, création et
+édition de tâches, assignation, recherche, filtres, déplacement optimiste et
+suppression avec confirmation.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router), React 19, TypeScript
+- Zustand 5 pour l'état client
+- `@dnd-kit/core` pour le glisser-déposer
+- Tailwind CSS 4
+- Vitest + Testing Library
+
+## Installation et lancement
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd frontend
+npm install
+cp .env.example .env   # NEXT_PUBLIC_API_URL=http://localhost:3001
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L'API doit tourner sur le port `3001` (voir `../backend/README.md`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Variables d'environnement
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable              | Défaut                  |
+| --------------------- | ----------------------- |
+| `NEXT_PUBLIC_API_URL` | `backend-fnua.onrender.com` |
 
-## Learn More
+## Organisation du code
 
-To learn more about Next.js, take a look at the following resources:
+```text
+app/                     layout + page (Server Component qui monte le Board)
+components/board/        Board, colonnes, cartes, toolbar, modale, confirmation
+components/ui/           Avatar à initiales, badge de priorité
+hooks/use-filters-url.ts synchronisation des filtres avec l'URL
+store/task-store.ts      état Zustand + actions typées
+store/selectors.ts       sélecteurs dérivés (recherche, filtre assigné)
+lib/api.ts               client fetch typé, gestion des erreurs HTTP
+lib/filters-url.ts       parsing / sérialisation des filtres d'URL
+types/task.ts            types alignés sur le backend, libellés français
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Le découpage suit une logique **conteneur / présentation** : `Board` est le seul
+composant qui pilote le store et les appels ; `TaskCard`, `Column`,
+`PriorityBadge` et `Avatar` restent des composants purs, faciles à tester.
+`page.tsx` reste un Server Component minimal, le tableau étant interactif.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## État et sélecteurs
 
-## Deploy on Vercel
+Le store expose des actions typées :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`fetchInitialData`, `fetchTasks`, `addTask`, `updateTask`, `assignTask`,
+`moveTask`, `deleteTask`, `setSearch`, `setAssigneeFilter`, `openCreateModal`,
+`openEditModal`, `closeModal`, `clearError`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Aucune liste filtrée n'est stockée** : `selectFilteredTasks` dérive les
+  tâches de `tasks` + `search` + `assigneeFilter`, et `selectTasksByStatus`
+  alimente chaque colonne.
+- **Déplacement optimiste** : `moveTask` met à jour la carte immédiatement puis
+  appelle l'API. En cas d'échec, l'ancien statut est restauré et le message
+  d'erreur affiché. `assignTask` et `deleteTask` suivent la même logique.
+- Le filtre accepte la valeur `0` pour « sans assigné ».
+- **Recherche et filtre dans l'URL** : `?search=…&assignee=…` initialise le
+  store au chargement, puis chaque changement est réécrit avec
+  `history.replaceState` (pas d'entrée d'historique par frappe). Un lien
+  partagé rouvre donc le tableau filtré.
+
+## Comportement de l'interface
+
+- Colonnes « À faire », « En cours », « Terminé » avec compteur dans l'en-tête.
+- Carte : titre, badge de priorité coloré, extrait de description, avatar et nom
+  de l'assigné (ou « Non assigné »). La carte prend la couleur de son statut :
+  gris (à faire), orange (en cours), vert (terminé).
+- Glisser-déposer de la carte entière vers une autre colonne (souris et
+  clavier via `@dnd-kit/core`) ; le déplacement reste optimiste, sans boutons
+  fléchés sur les cartes.
+- Boutons d'édition et de suppression sur chaque carte.
+- Modale de création / édition avec validation client (titre 2–120 caractères,
+  description ≤ 1000) et choix de l'assigné.
+- Recherche par titre, filtre par personne, réinitialisation.
+- États de chargement (squelettes), erreur (bannière avec « Réessayer ») et
+  colonne vide visibles.
+- Mise en page responsive : colonnes empilées sur mobile, grille 3 colonnes sur
+  grand écran.
+
+## Tests
+
+```bash
+cd frontend
+npm test        # Vitest
+npm run lint
+npm run build
+```
+
+- `store/task-store.test.ts` (5 tests) : chargement, mise à jour optimiste,
+  rollback en cas d'échec, assignation, sélecteur de filtres.
+- `components/board/TaskCard.test.tsx` (1 test) : rendu de la carte et
+  déclenchement des actions déplacement / édition / suppression.
+- `lib/filters-url.test.ts` (3 tests) : lecture, validation et écriture des
+  paramètres `search` / `assignee`.
+
+Soit 9 tests au total.
+
+## Avec plus de temps
+
+- Premier chargement des tâches dans un Server Component.
+- Tests d'interaction du glisser-déposer et de la modale.
+- Tri des cartes dans une colonne.
