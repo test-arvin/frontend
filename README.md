@@ -72,11 +72,12 @@ Le store expose des actions typées :
 
 - Colonnes « À faire », « En cours », « Terminé » avec compteur dans l'en-tête.
 - Carte : titre, badge de priorité coloré, extrait de description, avatar et nom
-  de l'assigné (ou « Non assigné »).
-- Glisser-déposer d'une carte vers une autre colonne par sa poignée (souris,
-  tactile et clavier via `@dnd-kit/core`) ; le déplacement reste optimiste et
-  les boutons ← / → servent de repli accessible.
-- Boutons ← / → pour changer de colonne, édition, suppression.
+  de l'assigné (ou « Non assigné »). La carte prend la couleur de son statut :
+  gris (à faire), orange (en cours), vert (terminé).
+- Glisser-déposer de la carte entière vers une autre colonne (souris et
+  clavier via `@dnd-kit/core`) ; le déplacement reste optimiste, sans boutons
+  fléchés sur les cartes.
+- Boutons d'édition et de suppression sur chaque carte.
 - Modale de création / édition avec validation client (titre 2–120 caractères,
   description ≤ 1000) et choix de l'assigné.
 - Recherche par titre, filtre par personne, réinitialisation.
